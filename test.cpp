@@ -205,6 +205,11 @@ int main(void)
 	T(mat4muls(GMTM4,17.0f) == (GLMM4*17.0f));
 	T(mat4divs(GMTM4,17.0f) == (GLMM4/17.0f));
 
+	T(mat3mulvec3(GMTM3,GMTV3) == (GLMM3 * GLMV3));
+	T(mat4mulvec4(GMTM4,GMTV4) == (GLMM4 * GLMV4));
+	T(mat3divvec3(GMTM3,GMTV3) == (GLMM3 / GLMV3));
+	T(mat4divvec4(GMTM4,GMTV4) == (GLMM4 / GLMV4));
+
 	T(quatinverse(GMTQU) == glm::inverse(GLMQU));
 	T(mat3inverse(GMTM3) == glm::inverse(GLMM3));
 	T(mat4inverse(GMTM4) == glm::inverse(GLMM4));

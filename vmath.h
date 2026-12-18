@@ -420,7 +420,9 @@ VMATH_MFUNC uvec4 uvec4mul(uvec4 a, uvec4 b) { return VMATH_INIT(uvec4, { a.x * 
 /* vector rotation */ VMATH_API vec3 quatmulvec3(quat a, vec3 b);
 /* vector rotation */ VMATH_API vec4 quatmulvec4(quat a, vec4 b);
 /* matrix product */ VMATH_API mat3 mat3mul(mat3 a, mat3 b);
+/* matrix multiplication */ VMATH_API vec3 mat3mulvec3(mat3 a, vec3 b);
 /* matrix product */ VMATH_API mat4 mat4mul(mat4 a, mat4 b);
+/* matrix multiplication */ VMATH_API vec4 mat4mulvec4(mat4 a, vec4 b);
 VMATH_MFUNC vec2 vec2muls(vec2 a, float scalar) { return VMATH_INIT(vec2, { a.x * scalar, a.y * scalar }); }
 VMATH_MFUNC vec3 vec3muls(vec3 a, float scalar) { return VMATH_INIT(vec3, { a.x * scalar, a.y * scalar, a.z * scalar }); }
 VMATH_MFUNC vec4 vec4muls(vec4 a, float scalar) { return VMATH_INIT(vec4, { a.x * scalar, a.y * scalar, a.z * scalar, a.w * scalar }); }
@@ -451,7 +453,9 @@ VMATH_MFUNC uvec3 uvec3div(uvec3 a, uvec3 b) { return VMATH_INIT(uvec3, { a.x / 
 VMATH_MFUNC uvec4 uvec4div(uvec4 a, uvec4 b) { return VMATH_INIT(uvec4, { a.x / b.x, a.y / b.y, a.z / b.z, a.w / b.w }); }
 /* multiply a by inverse b */ VMATH_API quat quatdiv(quat a, quat b);
 /* multiply a by inverse b */ VMATH_API mat3 mat3div(mat3 a, mat3 b);
+/* inverse matrix multiplication */ VMATH_API vec3 mat3divvec3(mat3 a, vec3 b);
 /* multiply a by inverse b */ VMATH_API mat4 mat4div(mat4 a, mat4 b);
+/* inverse matrix multiplication */ VMATH_API vec4 mat4divvec4(mat4 a, vec4 b);
 VMATH_MFUNC vec2 vec2divs(vec2 a, float scalar) { return VMATH_INIT(vec2, { a.x / scalar, a.y / scalar }); }
 VMATH_MFUNC vec3 vec3divs(vec3 a, float scalar) { return VMATH_INIT(vec3, { a.x / scalar, a.y / scalar, a.z / scalar }); }
 VMATH_MFUNC vec4 vec4divs(vec4 a, float scalar) { return VMATH_INIT(vec4, { a.x / scalar, a.y / scalar, a.z / scalar, a.w / scalar }); }
@@ -639,7 +643,9 @@ VMATH_MFUNC mat4 mat4divcw(mat4 a, mat4 b) { for (int i = 0; i < 16; ++i) a.d[i]
 	void(*)(quat, vec3): quatmulvec3,\
 	void(*)(quat, vec4): quatmulvec4,\
 	void(*)(mat3, mat3): mat3mul,\
+	void(*)(mat3, vec3): mat3mulvec3,\
 	void(*)(mat4, mat4): mat4mul,\
+	void(*)(mat4, vec4): mat4mulvec4,\
 	void(*)(vec2, float): vec2muls,\
 	void(*)(vec3, float): vec3muls,\
 	void(*)(vec4, float): vec4muls,\
@@ -671,7 +677,9 @@ VMATH_MFUNC mat4 mat4divcw(mat4 a, mat4 b) { for (int i = 0; i < 16; ++i) a.d[i]
 	void(*)(uvec4, uvec4): uvec4div,\
 	void(*)(quat, quat): quatdiv,\
 	void(*)(mat3, mat3): mat3div,\
+	void(*)(mat3, vec3): mat3divvec3,\
 	void(*)(mat4, mat4): mat4div,\
+	void(*)(mat4, vec4): mat4divvec4,\
 	void(*)(vec2, float): vec2divs,\
 	void(*)(vec3, float): vec3divs,\
 	void(*)(vec4, float): vec4divs,\
@@ -851,6 +859,10 @@ VMATH_API mat3 mat3mul(mat3 a, mat3 b)
 		vec3add(vec3add(vec3muls(a.v[0], b.v[2].x), vec3muls(a.v[1], b.v[2].y)), vec3muls(a.v[2], b.v[2].z))
 	);
 }
+VMATH_API vec3 mat3mulvec3(mat3 a, vec3 b)
+{
+	return vec3add(vec3add(vec3muls(a.v[0], b.x), vec3muls(a.v[1], b.y)), vec3muls(a.v[2], b.z));
+}
 VMATH_API mat4 mat4mul(mat4 a, mat4 b)
 {
 	return mat4v(
@@ -860,10 +872,16 @@ VMATH_API mat4 mat4mul(mat4 a, mat4 b)
 		vec4add(vec4add(vec4add(vec4muls(a.v[0], b.v[3].x), vec4muls(a.v[1], b.v[3].y)), vec4muls(a.v[2], b.v[3].z)), vec4muls(a.v[3], b.v[3].w))
 	);
 }
+VMATH_API vec4 mat4mulvec4(mat4 a, vec4 b)
+{
+	return vec4add(vec4add(vec4add(vec4muls(a.v[0], b.x), vec4muls(a.v[1], b.y)), vec4muls(a.v[2], b.z)), vec4muls(a.v[3], b.w));
+}
 
 VMATH_API quat quatdiv(quat a, quat b) { return quatmul(a, quatinverse(b)); }
 VMATH_API mat3 mat3div(mat3 a, mat3 b) { return mat3mul(a, mat3inverse(b)); }
+VMATH_API vec3 mat3divvec3(mat3 a, vec3 b) { return mat3mulvec3(mat3inverse(a), b); }
 VMATH_API mat4 mat4div(mat4 a, mat4 b) { return mat4mul(a, mat4inverse(b)); }
+VMATH_API vec4 mat4divvec4(mat4 a, vec4 b) { return mat4mulvec4(mat4inverse(a), b); }
 
 VMATH_API float vec2length(vec2 a) { return sqrtf(vec2dot(a, a)); }
 VMATH_API float vec3length(vec3 a) { return sqrtf(vec3dot(a, a)); }
