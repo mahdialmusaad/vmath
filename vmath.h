@@ -24,6 +24,10 @@
 #include <stdint.h>
 #include <math.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifdef __GNUC__
 # define V_THREADLOCAL __thread
 #elif defined(_MSC_VER)
@@ -76,17 +80,20 @@
 # define V_GENERIC_P2_IMPL(selector, x, xn, y, yn) __extension__({ V_AUTOTYPE G_CONCAT(G_PARAM_x,xn) = (x); V_AUTOTYPE G_CONCAT(G_PARAM_y,yn) = (y); selector(V_TYPE_PAIR(G_CONCAT(G_PARAM_x,xn), G_CONCAT(G_PARAM_y,yn)))(G_CONCAT(G_PARAM_x,xn), G_CONCAT(G_PARAM_y,yn)); })
 # define V_GENERIC_N2_IMPL(selector, x, xn, y, yn) __extension__({ V_AUTOTYPE G_CONCAT(G_PARAM_x,xn) = (x); V_AUTOTYPE G_CONCAT(G_PARAM_y,yn) = (y); selector(G_CONCAT(G_PARAM_x,xn) + G_CONCAT(G_PARAM_y,yn))(G_CONCAT(G_PARAM_x,xn), G_CONCAT(G_PARAM_y,yn)); })
 # define V_GENERIC_N3_IMPL(selector, x, xn, y, yn, z, zn) __extension__({ V_AUTOTYPE G_CONCAT(G_PARAM_x,xn) = (x); V_AUTOTYPE G_CONCAT(G_PARAM_y,yn) = (y); V_AUTOTYPE G_CONCAT(G_PARAM_z,zn) = (z); selector(G_CONCAT(G_PARAM_x,xn) + G_CONCAT(G_PARAM_y,yn) + G_CONCAT(G_PARAM_z,zn))(G_CONCAT(G_PARAM_x,xn), G_CONCAT(G_PARAM_y,yn), G_CONCAT(G_PARAM_z,zn)); })
+# define V_GENERIC_S3_IMPL(selector, x, xn, y, yn, z, zn) __extension__({ V_AUTOTYPE G_CONCAT(G_PARAM_x,xn) = (x); V_AUTOTYPE G_CONCAT(G_PARAM_y,yn) = (y); V_AUTOTYPE G_CONCAT(G_PARAM_z,zn) = (z); selector(G_CONCAT(G_PARAM_x,xn))(G_CONCAT(G_PARAM_x,xn), G_CONCAT(G_PARAM_y,yn), G_CONCAT(G_PARAM_z,zn)); })
 # define V_GENERIC_N1(selector, x) V_GENERIC_N1_IMPL(selector, x, __COUNTER__)
 # define V_GENERIC_S2(selector, x, y) V_GENERIC_S2_IMPL(selector, x, __COUNTER__, y, __COUNTER__)
 # define V_GENERIC_P2(selector, x, y) V_GENERIC_P2_IMPL(selector, x, __COUNTER__, y, __COUNTER__)
 # define V_GENERIC_N2(selector, x, y) V_GENERIC_N2_IMPL(selector, x, __COUNTER__, y, __COUNTER__)
 # define V_GENERIC_N3(selector, x, y, z) V_GENERIC_N3_IMPL(selector, x, __COUNTER__, y, __COUNTER__, z, __COUNTER__)
+# define V_GENERIC_S3(selector, x, y, z) V_GENERIC_S3_IMPL(selector, x, __COUNTER__, y, __COUNTER__, z, __COUNTER__)
 #else
 # define V_GENERIC_N1(selector, x) selector((x))((x))
 # define V_GENERIC_S2(selector, x, y) selector((x))((x), (y))
 # define V_GENERIC_P2(selector, x, y) selector(V_TYPE_PAIR((x), (y)))((x), (y))
 # define V_GENERIC_N2(selector, x, y) selector((x) + (y))((x), (y))
 # define V_GENERIC_N3(selector, x, y, z) selector(((x) + (y) + (z)))((x), (y), (z))
+# define V_GENERIC_S3(selector, x, y, z) selector(((x)))((x), (y), (z))
 #endif
 
 #ifdef __cplusplus
@@ -99,44 +106,138 @@
 # define VMATH_RCAST(t, ...) (t)__VA_ARGS__
 #endif
 
-#define V_EPSILON (1.0e-30)
+#define V_EPSILON 1.0e-30
 #define V_PI 3.14159265358979323846
 #define V_SQRT2 1.41421356237309504880
 #define V_RADIAN (V_PI / 180.0)
 #define V_DEGREE (180.0 / V_PI)
 
+#define V_EPSILONF (VMATH_CAST(float, V_EPSILON))
 #define V_PIF (VMATH_CAST(float, V_PI))
 #define V_SQRT2F (VMATH_CAST(float, V_SQRT2))
 #define V_RADIANF (VMATH_CAST(float, V_RADIAN))
 #define V_DEGREEF (VMATH_CAST(float, V_DEGREE))
 
-#define VMATH_CM_DEF(base) _Generic((x), long double: base##l, float: base##f, default: base)
-#define VMATH_CM_DEF2(base) _Generic((x) + (y), long double: base##l, float: base##f, default: base)
+VMATH_STINL float vexpf(float x) { return expf(x); }
+VMATH_STINL double vexpd(double x) { return exp(x); }
+VMATH_STINL long double vexpld(long double x) { return expl(x); }
 
-#define VMATH_EXP_SELECTOR(t) _Generic(t, long double: expl, float: expf, default: exp)
-#define VMATH_EXP2_SELECTOR(t) _Generic(t, long double: exp2l, float: exp2f, default: exp2)
-#define VMATH_LOG_SELECTOR(t) _Generic(t, long double: logl, float: logf, default: log)
-#define VMATH_LOG10_SELECTOR(t) _Generic(t, long double: log10l, float: log10f, default: log10)
-#define VMATH_LOG2_SELECTOR(t) _Generic(t, long double: log2l, float: log2f, default: log2)
-#define VMATH_POW_SELECTOR(t) _Generic(t, long double: powl, float: powf, default: pow)
-#define VMATH_SQRT_SELECTOR(t) _Generic(t, long double: sqrtl, float: sqrtf, default: sqrt)
-#define VMATH_HYPOT_SELECTOR(t) _Generic(t, long double: hypotl, float: hypotf, default: hypot)
-#define VMATH_SIN_SELECTOR(t) _Generic(t, long double: sinl, float: sinf, default: sin)
-#define VMATH_COS_SELECTOR(t) _Generic(t, long double: cosl, float: cosf, default: cos)
-#define VMATH_TAN_SELECTOR(t) _Generic(t, long double: tanl, float: tanf, default: tan)
-#define VMATH_ASIN_SELECTOR(t) _Generic(t, long double: asinl, float: asinf, default: asin)
-#define VMATH_ACOS_SELECTOR(t) _Generic(t, long double: acosl, float: acosf, default: acos)
-#define VMATH_ATAN_SELECTOR(t) _Generic(t, long double: atanl, float: atanf, default: atan)
-#define VMATH_ATAN2_SELECTOR(t) _Generic(t, long double: atan2l, float: atan2f, default: atan2)
-#define VMATH_SINH_SELECTOR(t) _Generic(t, long double: sinhl, float: sinhf, default: sinh)
-#define VMATH_COSH_SELECTOR(t) _Generic(t, long double: coshl, float: coshf, default: cosh)
-#define VMATH_TANH_SELECTOR(t) _Generic(t, long double: tanhl, float: tanhf, default: tanh)
-#define VMATH_ASINH_SELECTOR(t) _Generic(t, long double: asinhl, float: asinhf, default: asinh)
-#define VMATH_ACOSH_SELECTOR(t) _Generic(t, long double: acoshl, float: acoshf, default: acosh)
-#define VMATH_ATANH_SELECTOR(t) _Generic(t, long double: atanhl, float: atanhf, default: atanh)
-#define VMATH_CEIL_SELECTOR(t) _Generic(t, long double: ceill, float: ceilf, default: ceil)
-#define VMATH_FLOOR_SELECTOR(t) _Generic(t, long double: floorl, float: floorf, default: floor)
-#define VMATH_TRUNC_SELECTOR(t) _Generic(t, long double: truncl, float: truncf, default: trunc)
+VMATH_STINL float vexp2f(float x) { return exp2f(x); }
+VMATH_STINL double vexp2d(double x) { return exp2(x); }
+VMATH_STINL long double vexp2ld(long double x) { return exp2l(x); }
+
+VMATH_STINL float vlogf(float x) { return logf(x); }
+VMATH_STINL double vlogd(double x) { return log(x); }
+VMATH_STINL long double vlogld(long double x) { return logl(x); }
+
+VMATH_STINL float vlog10f(float x) { return log10f(x); }
+VMATH_STINL double vlog10d(double x) { return log10(x); }
+VMATH_STINL long double vlog10ld(long double x) { return log10l(x); }
+
+VMATH_STINL float vlog2f(float x) { return log2f(x); }
+VMATH_STINL double vlog2d(double x) { return log2(x); }
+VMATH_STINL long double vlog2ld(long double x) { return log2l(x); }
+
+VMATH_STINL float vpowf(float x, float y) { return powf(x, y); }
+VMATH_STINL double vpowd(double x, double y) { return pow(x, y); }
+VMATH_STINL long double vpowld(long double x, long double y) { return powl(x, y); }
+
+VMATH_STINL float vsqrtf(float x) { return sqrtf(x); }
+VMATH_STINL double vsqrtd(double x) { return sqrt(x); }
+VMATH_STINL long double vsqrtld(long double x) { return sqrtl(x); }
+
+VMATH_STINL float vhypotf(float x, float y) { return hypotf(x, y); }
+VMATH_STINL double vhypotd(double x, double y) { return hypot(x, y); }
+VMATH_STINL long double vhypotld(long double x, long double y) { return hypotl(x, y); }
+
+VMATH_STINL float vsinf(float x) { return sinf(x); }
+VMATH_STINL double vsind(double x) { return sin(x); }
+VMATH_STINL long double vsinld(long double x) { return sinl(x); }
+
+VMATH_STINL float vcosf(float x) { return cosf(x); }
+VMATH_STINL double vcosd(double x) { return cos(x); }
+VMATH_STINL long double vcosld(long double x) { return cosl(x); }
+
+VMATH_STINL float vtanf(float x) { return tanf(x); }
+VMATH_STINL double vtand(double x) { return tan(x); }
+VMATH_STINL long double vtanld(long double x) { return tanl(x); }
+
+VMATH_STINL float vasinf(float x) { return asinf(x); }
+VMATH_STINL double vasind(double x) { return asin(x); }
+VMATH_STINL long double vasinld(long double x) { return asinl(x); }
+
+VMATH_STINL float vacosf(float x) { return acosf(x); }
+VMATH_STINL double vacosd(double x) { return acos(x); }
+VMATH_STINL long double vacosld(long double x) { return acosl(x); }
+
+VMATH_STINL float vatanf(float x) { return atanf(x); }
+VMATH_STINL double vatand(double x) { return atan(x); }
+VMATH_STINL long double vatanld(long double x) { return atanl(x); }
+
+VMATH_STINL float vatan2f(float y, float x) { return atan2f(y, x); }
+VMATH_STINL double vatan2d(double y, double x) { return atan2(y, x); }
+VMATH_STINL long double vatan2ld(long double y, long double x) { return atan2l(y, x); }
+
+VMATH_STINL float vsinhf(float x) { return sinhf(x); }
+VMATH_STINL double vsinhd(double x) { return sinh(x); }
+VMATH_STINL long double vsinhld(long double x) { return sinhl(x); }
+
+VMATH_STINL float vcoshf(float x) { return coshf(x); }
+VMATH_STINL double vcoshd(double x) { return cosh(x); }
+VMATH_STINL long double vcoshld(long double x) { return coshl(x); }
+
+VMATH_STINL float vtanhf(float x) { return tanhf(x); }
+VMATH_STINL double vtanhd(double x) { return tanh(x); }
+VMATH_STINL long double vtanhld(long double x) { return tanhl(x); }
+
+VMATH_STINL float vasinhf(float x) { return asinhf(x); }
+VMATH_STINL double vasinhd(double x) { return asinh(x); }
+VMATH_STINL long double vasinhld(long double x) { return asinhl(x); }
+
+VMATH_STINL float vacoshf(float x) { return acoshf(x); }
+VMATH_STINL double vacoshd(double x) { return acosh(x); }
+VMATH_STINL long double vacoshld(long double x) { return acoshl(x); }
+
+VMATH_STINL float vatanhf(float x) { return atanhf(x); }
+VMATH_STINL double vatanhd(double x) { return atanh(x); }
+VMATH_STINL long double vatanhld(long double x) { return atanhl(x); }
+
+VMATH_STINL float vceilf(float x) { return ceilf(x); }
+VMATH_STINL double vceild(double x) { return ceil(x); }
+VMATH_STINL long double vceilld(long double x) { return ceill(x); }
+
+VMATH_STINL float vfloorf(float x) { return floorf(x); }
+VMATH_STINL double vfloord(double x) { return floor(x); }
+VMATH_STINL long double vfloorld(long double x) { return floorl(x); }
+
+VMATH_STINL float vtruncf(float x) { return truncf(x); }
+VMATH_STINL double vtruncd(double x) { return trunc(x); }
+VMATH_STINL long double vtruncld(long double x) { return truncl(x); }
+
+#define VMATH_EXP_SELECTOR(t) _Generic(t, long double: vexpld, float: vexpf, default: vexpd)
+#define VMATH_EXP2_SELECTOR(t) _Generic(t, long double: vexp2ld, float: vexp2f, default: vexp2d)
+#define VMATH_LOG_SELECTOR(t) _Generic(t, long double: vlogld, float: vlogf, default: vlogd)
+#define VMATH_LOG10_SELECTOR(t) _Generic(t, long double: vlog10ld, float: vlog10f, default: vlog10d)
+#define VMATH_LOG2_SELECTOR(t) _Generic(t, long double: vlog2ld, float: vlog2f, default: vlog2d)
+#define VMATH_POW_SELECTOR(t) _Generic(t, long double: vpowld, float: vpowf, default: vpowd)
+#define VMATH_SQRT_SELECTOR(t) _Generic(t, long double: vsqrtld, float: vsqrtf, default: vsqrtd)
+#define VMATH_HYPOT_SELECTOR(t) _Generic(t, long double: vhypotld, float: vhypotf, default: vhypotd)
+#define VMATH_SIN_SELECTOR(t) _Generic(t, long double: vsinld, float: vsinf, default: vsind)
+#define VMATH_COS_SELECTOR(t) _Generic(t, long double: vcosld, float: vcosf, default: vcosd)
+#define VMATH_TAN_SELECTOR(t) _Generic(t, long double: vtanld, float: vtanf, default: vtand)
+#define VMATH_ASIN_SELECTOR(t) _Generic(t, long double: vasinld, float: vasinf, default: vasind)
+#define VMATH_ACOS_SELECTOR(t) _Generic(t, long double: vacosld, float: vacosf, default: vacosd)
+#define VMATH_ATAN_SELECTOR(t) _Generic(t, long double: vatanld, float: vatanf, default: vatand)
+#define VMATH_ATAN2_SELECTOR(t) _Generic(t, long double: vatan2ld, float: vatan2f, default: vatan2d)
+#define VMATH_SINH_SELECTOR(t) _Generic(t, long double: vsinhld, float: vsinhf, default: vsinhd)
+#define VMATH_COSH_SELECTOR(t) _Generic(t, long double: vcoshld, float: vcoshf, default: vcoshd)
+#define VMATH_TANH_SELECTOR(t) _Generic(t, long double: vtanhld, float: vtanhf, default: vtanhd)
+#define VMATH_ASINH_SELECTOR(t) _Generic(t, long double: vasinhld, float: vasinhf, default: vasinhd)
+#define VMATH_ACOSH_SELECTOR(t) _Generic(t, long double: vacoshld, float: vacoshf, default: vacoshd)
+#define VMATH_ATANH_SELECTOR(t) _Generic(t, long double: vatanhld, float: vatanhf, default: vatanhd)
+#define VMATH_CEIL_SELECTOR(t) _Generic(t, long double: vceilld, float: vceilf, default: vceild)
+#define VMATH_FLOOR_SELECTOR(t) _Generic(t, long double: vfloorld, float: vfloorf, default: vfloord)
+#define VMATH_TRUNC_SELECTOR(t) _Generic(t, long double: vtruncld, float: vtruncf, default: vtruncd)
 
 #define vexp(x) V_GENERIC_N1(VMATH_EXP_SELECTOR, x)
 #define vexp2(x) V_GENERIC_N1(VMATH_EXP2_SELECTOR, x)
@@ -152,7 +253,7 @@
 #define vasin(x) V_GENERIC_N1(VMATH_ASIN_SELECTOR, x)
 #define vacos(x) V_GENERIC_N1(VMATH_ACOS_SELECTOR, x)
 #define vatan(x) V_GENERIC_N1(VMATH_ATAN_SELECTOR, x)
-#define vatan2(x, y) V_GENERIC_N2(VMATH_ATAN2_SELECTOR, x, y)
+#define vatan2(y, x) V_GENERIC_N2(VMATH_ATAN2_SELECTOR, y, x)
 #define vsinh(x) V_GENERIC_N1(VMATH_SINH_SELECTOR, x)
 #define vcosh(x) V_GENERIC_N1(VMATH_COSH_SELECTOR, x)
 #define vtanh(x) V_GENERIC_N1(VMATH_TANH_SELECTOR, x)
@@ -163,9 +264,19 @@
 #define vfloor(x) V_GENERIC_N1(VMATH_FLOOR_SELECTOR, x)
 #define vtrunc(x) V_GENERIC_N1(VMATH_TRUNC_SELECTOR, x)
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+VMATH_MFUNC int visnanf(float x) { return isnanf(x); }
+VMATH_MFUNC int visnand(double x) { return isnanf(x); }
+VMATH_MFUNC int visnanld(long double x) { return isnanl(x); }
+
+VMATH_MFUNC int visinff(float x) { return isinff(x); }
+VMATH_MFUNC int visinfd(double x) { return isinff(x); }
+VMATH_MFUNC int visinfld(long double x) { return isinfl(x); }
+
+#define VMATH_ISNAN_SELECTOR(t) _Generic(t, long double: visnanld, float: visnanf, default: visnand)
+#define VMATH_ISINF_SELECTOR(t) _Generic(t, long double: visinfld, float: visinff, default: visinfd)
+
+#define visnan(x) V_GENERIC_N1(VMATH_ISNAN_SELECTOR, x)
+#define visinf(x) V_GENERIC_N1(VMATH_ISINF_SELECTOR, x)
 
 VMATH_MFUNC int vabsi(int x) { return x < 0 ? -x : x; }
 VMATH_MFUNC long vabsl(long x) { return x < 0L ? -x : x; }
@@ -225,13 +336,19 @@ VMATH_MFUNC float vmixf(float x, float y, float t) { return x * (1.0f - t) + y *
 VMATH_MFUNC double vmixd(double x, double y, double t) { return x * (1.0 - t) + y * t; }
 VMATH_MFUNC long double vmixld(long double x, long double y, long double t) { return x * (1.0L - t) + y * t; }
 
-#define VMATH_ABS_SELECTOR(t) _Generic(t, int: vabsi, long: vabsl, long long: vabsll, unsigned: vabsu, unsigned long: vabsul, unsigned long long: vabsull, float: vabsf, double: vabsd, long double: vabsld)
+#define VMATH_ABS_SELECTOR(t) _Generic(t,\
+	int: vabsi, long: vabsl, long long: vabsll, unsigned: vabsu, unsigned long: vabsul, unsigned long long: vabsull, float: vabsf, double: vabsd, long double: vabsld,\
+	vec2: vec2abs, vec3: vec3abs, vec4: vec4abs, dvec2: dvec2abs, dvec3: dvec3abs, dvec4: dvec4abs, ivec2: ivec2abs, ivec3: ivec3abs, ivec4: ivec4abs, quat: quatabs\
+)
 #define VMATH_MIN_SELECTOR(t) _Generic(t, int: vmini, long: vminl, long long: vminll, unsigned: vminu, unsigned long: vminul, unsigned long long: vminull, float: vminf, double: vmind, long double: vminld)
 #define VMATH_MAX_SELECTOR(t) _Generic(t, int: vmaxi, long: vmaxl, long long: vmaxll, unsigned: vmaxu, unsigned long: vmaxul, unsigned long long: vmaxull, float: vmaxf, double: vmaxd, long double: vmaxld)
 #define VMATH_CLAMP_SELECTOR(t) _Generic(t, int: vclampi, long: vclampl, long long: vclampll, unsigned: vclampu, unsigned long: vclampul, unsigned long long: vclampull, float: vclampf, double: vclampd, long double: vclampld)
 #define VMATH_EQUAL_SELECTOR(t) _Generic(t, float: vequalf, double: vequald, long double: vequalld)
 #define VMATH_SIGN_SELECTOR(t) _Generic(t, int: vsigni, long: vsignl, long long: vsignll, unsigned: vsignu, unsigned long: vsignul, unsigned long long: vsignull, float: vsignf, double: vsignd, long double: vsignld)
-#define VMATH_MIX_SELECTOR(t) _Generic(t, float: vmixf, double: vmixd, long double: vmixld)
+#define VMATH_MIX_SELECTOR(t) _Generic(\
+	t, float: vmixf, double: vmixd, long double: vmixld,\
+	vec2: vec2mix, vec3: vec3mix, vec4: vec4mix, dvec2: dvec2mix, dvec3: dvec3mix, dvec4: dvec4mix, quat: quatmix\
+)
 
 #define vabs(x) V_GENERIC_N1(VMATH_ABS_SELECTOR, x)
 #define vmin(x,y) V_GENERIC_N2(VMATH_MIN_SELECTOR, x, y)
@@ -239,7 +356,7 @@ VMATH_MFUNC long double vmixld(long double x, long double y, long double t) { re
 #define vclamp(x,min,max) V_GENERIC_N3(VMATH_CLAMP_SELECTOR, x, min, max)
 #define vequal(x, y) V_GENERIC_N2(VMATH_EQUAL_SELECTOR, x, y)
 #define vsign(x) V_GENERIC_N1(VMATH_SIGN_SELECTOR, x)
-#define vmix(x, y, t) V_GENERIC_N3(VMATH_MIX_SELECTOR, x, y, t)
+#define vmix(x, y, t) V_GENERIC_S3(VMATH_MIX_SELECTOR, x, y, t)
 
 typedef struct vec2 { float x, y; } vec2;
 typedef struct vec3 { float x, y, z; } vec3;
@@ -516,6 +633,25 @@ VMATH_API dvec2 dvec2normalize(dvec2 a);
 VMATH_API dvec3 dvec3normalize(dvec3 a);
 VMATH_API dvec4 dvec4normalize(dvec4 a);
 VMATH_API quat quatnormalize(quat a);
+
+VMATH_API vec2 vec2mix(vec2 a, vec2 b, float t);
+VMATH_API vec3 vec3mix(vec3 a, vec3 b, float t);
+VMATH_API vec4 vec4mix(vec4 a, vec4 b, float t);
+VMATH_API dvec2 dvec2mix(dvec2 a, dvec2 b, double t);
+VMATH_API dvec3 dvec3mix(dvec3 a, dvec3 b, double t);
+VMATH_API dvec4 dvec4mix(dvec4 a, dvec4 b, double t);
+VMATH_API quat quatmix(quat a, quat b, float t);
+
+VMATH_API vec2 vec2abs(vec2 a);
+VMATH_API vec3 vec3abs(vec3 a);
+VMATH_API vec4 vec4abs(vec4 a);
+VMATH_API dvec2 dvec2abs(dvec2 a);
+VMATH_API dvec3 dvec3abs(dvec3 a);
+VMATH_API dvec4 dvec4abs(dvec4 a);
+VMATH_API ivec2 ivec2abs(ivec2 a);
+VMATH_API ivec3 ivec3abs(ivec3 a);
+VMATH_API ivec4 ivec4abs(ivec4 a);
+VMATH_API quat quatabs(quat a);
 
 VMATH_API vec3 vec3cross(vec3 a, vec3 b);
 VMATH_API dvec3 dvec3cross(dvec3 a, dvec3 b);
@@ -907,6 +1043,33 @@ VMATH_API dvec2 dvec2normalize(dvec2 a) { double l = dvec2length(a); if (l > V_E
 VMATH_API dvec3 dvec3normalize(dvec3 a) { double l = dvec3length(a); if (l > V_EPSILON) return dvec3muls(a, 1.0 / l); else return VMATH_INIT(dvec3, { 0.0, 0.0, 0.0 }); }
 VMATH_API dvec4 dvec4normalize(dvec4 a) { double l = dvec4length(a); if (l > V_EPSILON) return dvec4muls(a, 1.0 / l); else return VMATH_INIT(dvec4, { 0.0, 0.0, 0.0, 0.0 }); }
 VMATH_API quat quatnormalize(quat a) { float l = quatlength(a); if (l > VMATH_CAST(float, V_EPSILON)) return quatmuls(a, 1.0f / l); else return VMATH_INIT(quat, { 1.0f, 0.0f, 0.0f, 0.0f }); }
+
+VMATH_API vec2 vec2mix(vec2 a, vec2 b, float t) { return vec2(vmixf(a.x, b.x, t), vmixf(a.y, b.y, t)); }
+VMATH_API vec3 vec3mix(vec3 a, vec3 b, float t) { return vec3(vmixf(a.x, b.x, t), vmixf(a.y, b.y, t), vmixf(a.z, b.z, t)); }
+VMATH_API vec4 vec4mix(vec4 a, vec4 b, float t) { return vec4(vmixf(a.x, b.x, t), vmixf(a.y, b.y, t), vmixf(a.z, b.z, t), vmixf(a.w, b.w, t)); }
+VMATH_API dvec2 dvec2mix(dvec2 a, dvec2 b, double t) { return dvec2(vmixd(a.x, b.x, t), vmixd(a.y, b.y, t)); }
+VMATH_API dvec3 dvec3mix(dvec3 a, dvec3 b, double t) { return dvec3(vmixd(a.x, b.x, t), vmixd(a.y, b.y, t), vmixd(a.z, b.z, t)); }
+VMATH_API dvec4 dvec4mix(dvec4 a, dvec4 b, double t) { return dvec4(vmixd(a.x, b.x, t), vmixd(a.y, b.y, t), vmixd(a.z, b.z, t), vmixd(a.w, b.w, t)); }
+VMATH_API quat quatmix(quat a, quat b, float t)
+{
+	float d = quatdot(a, b);
+	if (d > 1.0f - V_EPSILONF) return quat(vmixf(a.w, b.w, t), vmixf(a.x, b.x, t), vmixf(a.y, b.y, t), vmixf(a.z, b.z, t));
+	else {
+		float c = acosf(d);
+		return quatdivs(quatadd(quatmuls(a, sinf((1.0f - t) * c)), quatmuls(b,  sinf(t * c))), sinf(c));
+	}
+}
+
+VMATH_API vec2 vec2abs(vec2 a) { return vec2(vabsf(a.x), vabsf(a.y)); }
+VMATH_API vec3 vec3abs(vec3 a) { return vec3(vabsf(a.x), vabsf(a.y), vabsf(a.z)); }
+VMATH_API vec4 vec4abs(vec4 a) { return vec4(vabsf(a.x), vabsf(a.y), vabsf(a.z), vabsf(a.w)); }
+VMATH_API dvec2 dvec2abs(dvec2 a) { return dvec2(vabsd(a.x), vabsd(a.y)); }
+VMATH_API dvec3 dvec3abs(dvec3 a) { return dvec3(vabsd(a.x), vabsd(a.y), vabsd(a.z)); }
+VMATH_API dvec4 dvec4abs(dvec4 a) { return dvec4(vabsd(a.x), vabsd(a.y), vabsd(a.z), vabsd(a.w)); }
+VMATH_API ivec2 ivec2abs(ivec2 a) { return ivec2(vabsi(a.x), vabsi(a.y)); }
+VMATH_API ivec3 ivec3abs(ivec3 a) { return ivec3(vabsi(a.x), vabsi(a.y), vabsi(a.z)); }
+VMATH_API ivec4 ivec4abs(ivec4 a) { return ivec4(vabsi(a.x), vabsi(a.y), vabsi(a.z), vabsi(a.w)); }
+VMATH_API quat quatabs(quat a) { return quat(vabsf(a.w), vabsf(a.x), vabsf(a.y), vabsf(a.z)); }
 
 VMATH_API vec3 vec3cross(vec3 a, vec3 b) { return VMATH_INIT(vec3, { a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x }); }
 VMATH_API dvec3 dvec3cross(dvec3 a, dvec3 b) { return VMATH_INIT(dvec3, { a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x }); }

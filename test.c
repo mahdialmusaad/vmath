@@ -68,6 +68,11 @@ int main(void)
 	T(aeq(vmix(0.0, 10.0, 0.2), 2.0));
 	T(aeq(vmix(-10.0, 10.0, 0.5), 0.0));
 
+	T(visnan(NAN) == 1);
+	T(visinf(NAN) == 0);
+	T(visnan(INFINITY) == 0);
+	T(visinf(INFINITY) == 1);
+
 	(void)add;
 	(void)sub;
 	(void)mul;
