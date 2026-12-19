@@ -527,9 +527,15 @@ VMATH_API mat4 mat4inverse(mat4 a);
 
 VMATH_API quat quatslerp(quat a, quat b, float t);
 VMATH_API quat quatconjugate(quat a);
+
 VMATH_API mat3 quattomat3(quat a);
+VMATH_API mat4 quattomat4(quat a);
 
 VMATH_API vec3 quateulerangles(quat a);
+VMATH_API quat quatangleaxis(vec3 axis, float radians);
+VMATH_API vec3 quataxis(quat a);
+
+VMATH_API float quatangle(quat a);
 VMATH_API float quatpitch(quat a);
 VMATH_API float quatyaw(quat a);
 VMATH_API float quatroll(quat a);
@@ -549,6 +555,9 @@ VMATH_API mat4 mat4orthographic(float left, float right, float bottom, float top
 VMATH_API mat4 mat4lookat(vec3 position, vec3 target, vec3 up);
 
 VMATH_API void matcoordinatesystem(int right_handed, int depth_negative_to_one);
+
+VMATH_API quat mat3toquat(mat3 a);
+VMATH_API quat mat4toquat(mat4 a);
 
 VMATH_API mat3 mat4tomat3(mat4 a);
 VMATH_API mat4 mat3tomat4(mat3 a);
@@ -978,6 +987,7 @@ VMATH_API quat quatslerp(quat a, quat b, float t)
 	} else return VMATH_INIT(quat, { vmixf(a.w, b.w, t), vmixf(a.x, b.x, t), vmixf(a.y, b.y, t), vmixf(a.z, b.z, t) });
 }
 VMATH_API quat quatconjugate(quat a) { return VMATH_INIT(quat, { a.w, -a.x, -a.y, -a.z }); }
+
 VMATH_API mat3 quattomat3(quat a)
 {
 	mat3 r;
@@ -995,8 +1005,24 @@ VMATH_API mat3 quattomat3(quat a)
 	r.m[2][2] = 1.0f - 2.0f * (qxx +  qyy);
 	return r;
 }
+VMATH_API mat4 quattomat4(quat a) { return mat3tomat4(quattomat3(a)); }
 
 VMATH_API vec3 quateulerangles(quat a) { return VMATH_INIT(vec3, { quatpitch(a), quatyaw(a), quatroll(a) }); }
+VMATH_API quat quatangleaxis(vec3 axis, float radians) { vec3 m = vec3muls(axis, sinf(radians * 0.5f)); return quat(cosf(radians * 0.5f), m.x, m.y, m.z); }
+VMATH_API vec3 quataxis(quat a)
+{
+	float o = 1.0f - (a.w * a.w);
+	if (o <= 0.0f) return vec3(0, 0, 1);
+	return vec3muls(vec3(a.x, a.y, a.z), 1.0f / sqrtf(o));
+}
+
+VMATH_API float quatangle(quat a)
+{
+	if (vabsf(a.w) > cosf(0.5f)) {
+		float r = asinf(sqrtf(a.x * a.x + a.y * a.y + a.z * a.z)) * 2.0f;
+		return a.w < 0.0f ? (V_PIF * 2.0f - r) : r;
+	} else return acosf(a.w) * 2.0f;
+}
 VMATH_API float quatpitch(quat a) { return atan2f(2.0f * (a.y * a.z + a.w * a.x), a.w * a.w - a.x * a.x - a.y * a.y + a.z * a.z); }
 VMATH_API float quatyaw(quat a) { return asinf(vclampf(-2.0f * (a.x * a.z - a.w * a.y), -1.0f, 1.0f)); }
 VMATH_API float quatroll(quat a) { return atan2f(2.0f * (a.x * a.y + a.w * a.z), a.w * a.w + a.x * a.x - a.y * a.y - a.z * a.z); }
@@ -1139,6 +1165,29 @@ VMATH_API void matcoordinatesystem(int right_handed, int depth_negative_to_one)
 {
 	vmath_coordinate_system_bits = VMATH_COORDINATE_SYSTEM_LH_BIT * (!right_handed) + VMATH_COORDINATE_SYSTEM_ZO_BIT * (!depth_negative_to_one);
 }
+
+VMATH_API quat mat3toquat(mat3 a)
+{
+	float axis[4] = {
+		a.m[0][0] + a.m[1][1] + a.m[2][2],
+		a.m[0][0] - a.m[1][1] - a.m[2][2],
+		a.m[1][1] - a.m[0][0] - a.m[2][2],
+		a.m[2][2] - a.m[0][0] - a.m[1][1]
+	};
+
+	int i = 0;
+	if (axis[1] > axis[i]) i = 1;
+	if (axis[2] > axis[i]) i = 2;
+	if (axis[3] > axis[i]) i = 3;
+
+	float l = sqrtf(axis[i] + 1.0f) * 0.5f, mult = 0.25f / l;
+
+	if (i == 0) return quat(l, (a.m[1][2] - a.m[2][1]) * mult, (a.m[2][0] - a.m[0][2]) * mult, (a.m[0][1] - a.m[1][0]) * mult);
+	if (i == 1) return quat((a.m[1][2] - a.m[2][1]) * mult, l, (a.m[0][1] + a.m[1][0]) * mult, (a.m[2][0] + a.m[0][2]) * mult);
+	if (i == 2) return quat((a.m[2][0] - a.m[0][2]) * mult, (a.m[0][1] + a.m[1][0]) * mult, l, (a.m[1][2] + a.m[2][1]) * mult);
+	else return quat((a.m[0][1] - a.m[1][0]) * mult, (a.m[2][0] + a.m[0][2]) * mult, (a.m[1][2] + a.m[2][1]) * mult, l);
+}
+VMATH_API quat mat4toquat(mat4 a) { return mat3toquat(mat4tomat3(a)); }
 
 VMATH_API mat3 mat4tomat3(mat4 a)
 {

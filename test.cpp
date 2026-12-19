@@ -35,8 +35,8 @@ static int total, passed;
 #define GLM3D glm::dvec3{4,5,6}
 #define GLMD4 glm::dvec4{1,2,3,4}
 #define GLM4D glm::dvec4{5,6,7,8}
-#define GLMQU glm::quat{1,2,3,4}
-#define GLMUQ glm::quat{1,5,6,7}
+#define GLMQU glm::quat{0.9659f, 0.2588f, 0.0f, 0.0f}
+#define GLMUQ glm::quat{0.8629f, 0.3721f, 0.0f, 0.0f}
 #define GLMQ5 glm::quat{5,5,5,5}
 #define GLMM3 glm::mat3{-49,20,10,4,-39,28,22,20,-25}
 #define GLMM4 glm::mat4{2,0,0,0,0,2,0.5,0,0,-0.5,2,0,10,20,30,1}
@@ -53,8 +53,8 @@ static int total, passed;
 #define GMT3D dvec3(4,5,6)
 #define GMTD4 dvec4(1,2,3,4)
 #define GMT4D dvec4(5,6,7,8)
-#define GMTQU quat(1,2,3,4)
-#define GMTUQ quat(1,5,6,7)
+#define GMTQU quat(0.9659f, 0.2588f, 0.0f, 0.0f)
+#define GMTUQ quat(0.8629f, 0.3721f, 0.0f, 0.0f)
 #define GMTM3 mat3a(-49,20,10,4,-39,28,22,20,-25)
 #define GMTM4 mat4a(2,0,0,0,0,2,0.5,0,0,-0.5,2,0,10,20,30,1)
 
@@ -176,8 +176,13 @@ int main(void)
 	T(quatcross(GMTQU,GMTUQ) == glm::cross(GLMQU,GLMUQ));
 
 	T(quatslerp(GMTQU,GMTUQ,0.5f) == glm::slerp(GLMQU,GLMUQ,0.5f));
-	T(quateulerangles(GMTQU) == glm::eulerAngles(GLMQU));
 	T(quatconjugate(GMTQU) == glm::conjugate(GLMQU));
+
+	T(quateulerangles(GMTQU) == glm::eulerAngles(GLMQU));
+	T(quatangleaxis(GMTV3, V_RADIANF) == glm::angleAxis(V_RADIANF, GLMV3));
+	T(quataxis(GMTQU) == glm::axis(GLMQU));
+
+	T(aeq(quatangle(GMTQU), glm::angle(GLMQU)));
 	T(aeq(quatpitch(GMTQU), glm::pitch(GLMQU)));
 	T(aeq(quatyaw(GMTQU), glm::yaw(GLMQU)));
 	T(aeq(quatroll(GMTQU), glm::roll(GLMQU)));
@@ -186,6 +191,9 @@ int main(void)
 	T(quatmulvec4(GMTQU,GMTV4) == (GLMQU*GLMV4));
 	T(vec3mulquat(GMTV3,GMTQU) == (glm::inverse(GLMQU)*GLMV3));
 	T(vec4mulquat(GMTV4,GMTQU) == (glm::inverse(GLMQU)*GLMV4));
+
+	T(mat3toquat(GMTM3) == glm::quat_cast(GLMM3));
+	T(mat4toquat(GMTM4) == glm::quat_cast(GLMM4));
 
 	T(mat3add(GMTM3,GMTM3) == (GLMM3+GLMM3));
 	T(mat3sub(GMTM3,GMTM3) == (GLMM3-GLMM3));
@@ -229,6 +237,7 @@ int main(void)
 	T(mat4lookat(GMT3V,vec3i,vec3(0,1,0)) == glm::lookAt(GLM3V,{},{0,1,0}));
 
 	T(quattomat3(GMTQU) == glm::mat3_cast(GLMQU));
+	T(quattomat4(GMTQU) == glm::mat4_cast(GLMQU));
 	T(mat4tomat3(GMTM4) == glm::mat3{GLMM4});
 	T(mat3tomat4(GMTM3) == glm::mat4{GLMM3});
 
