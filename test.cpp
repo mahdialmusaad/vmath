@@ -1,6 +1,7 @@
 #define GLM_FORCE_XYZW_ONLY
 #define GLM_ENABLE_EXPERIMENTAL
 #include "vmath.h"
+#include <glm/ext/vector_common.hpp>
 #include <glm/gtx/quaternion.hpp>
 #include <glm/gtx/norm.hpp>
 #include <stdlib.h>
@@ -171,6 +172,38 @@ int main(void)
 	T(dvec4normalize(GMTD4) == glm::normalize(GLMD4));
 	T(quatnormalize(GMTQU) == glm::normalize(GLMQU));
 
+	T(vec3cross(GMTV3,GMT3V) == glm::cross(GLMV3,GLM3V));
+	T(dvec3cross(GMTD3,GMT3D) == glm::cross(GLMD3,GLM3D));
+	T(quatcross(GMTQU,GMTUQ) == glm::cross(GLMQU,GLMUQ));
+
+	T(vec2abs(GMTV2) == glm::abs(GLMV2));
+	T(vec3abs(GMTV3) == glm::abs(GLMV3));
+	T(vec4abs(GMTV4) == glm::abs(GLMV4));
+	T(dvec2abs(GMTD2) == glm::abs(GLMD2));
+	T(dvec3abs(GMTD3) == glm::abs(GLMD3));
+	T(dvec4abs(GMTD4) == glm::abs(GLMD4));
+
+	T(vec2min(GMTV2, GMT2V) == glm::min(GLMV2, GLM2V));
+	T(vec3min(GMTV3, GMT3V) == glm::min(GLMV3, GLM3V));
+	T(vec4min(GMTV4, GMT4V) == glm::min(GLMV4, GLM4V));
+	T(dvec2min(GMTD2, GMT2D) == glm::min(GLMD2, GLM2D));
+	T(dvec3min(GMTD3, GMT3D) == glm::min(GLMD3, GLM3D));
+	T(dvec4min(GMTD4, GMT4D) == glm::min(GLMD4, GLM4D));
+
+	T(vec2max(GMTV2, GMT2V) == glm::max(GLMV2, GLM2V));
+	T(vec3max(GMTV3, GMT3V) == glm::max(GLMV3, GLM3V));
+	T(vec4max(GMTV4, GMT4V) == glm::max(GLMV4, GLM4V));
+	T(dvec2max(GMTD2, GMT2D) == glm::max(GLMD2, GLM2D));
+	T(dvec3max(GMTD3, GMT3D) == glm::max(GLMD3, GLM3D));
+	T(dvec4max(GMTD4, GMT4D) == glm::max(GLMD4, GLM4D));
+
+	T(vec2equal(GMTV2, GMTV2) == (GLMV2 == GLMV2));
+	T(vec3equal(GMTV3, GMTV3) == (GLMV3 == GLMV3));
+	T(vec4equal(GMTV4, GMTV4) == (GLMV4 == GLMV4));
+	T(dvec2equal(GMTD2, GMTD2) == (GLMD2 == GLMD2));
+	T(dvec3equal(GMTD3, GMTD3) == (GLMD3 == GLMD3));
+	T(dvec4equal(GMTD4, GMTD4) == (GLMD4 == GLMD4));
+
 	T(vec2mix(GMTV2, GMT2V, 0.5f) == glm::mix(GLMV2, GLM2V, 0.5f));
 	T(vec3mix(GMTV3, GMT3V, 0.5f) == glm::mix(GLMV3, GLM3V, 0.5f));
 	T(vec4mix(GMTV4, GMT4V, 0.5f) == glm::mix(GLMV4, GLM4V, 0.5f));
@@ -179,16 +212,13 @@ int main(void)
 	T(dvec4mix(GMTD4, GMT4D, 0.5f) == glm::mix(GLMD4, GLM4D, 0.5f));
 	T(quatmix(GMTQU, GMTUQ, 0.5f) == glm::mix(GLMQU, GLMUQ, 0.5f));
 
-	T(vec2abs(vec2abs(GMTV2)) == glm::abs(GLMV2));
-	T(vec3abs(vec3abs(GMTV3)) == glm::abs(GLMV3));
-	T(vec4abs(vec4abs(GMTV4)) == glm::abs(GLMV4));
-	T(dvec2abs(dvec2abs(GMTD2)) == glm::abs(GLMD2));
-	T(dvec3abs(dvec3abs(GMTD3)) == glm::abs(GLMD3));
-	T(dvec4abs(dvec4abs(GMTD4)) == glm::abs(GLMD4));
-
-	T(vec3cross(GMTV3,GMT3V) == glm::cross(GLMV3,GLM3V));
-	T(dvec3cross(GMTD3,GMT3D) == glm::cross(GLMD3,GLM3D));
-	T(quatcross(GMTQU,GMTUQ) == glm::cross(GLMQU,GLMUQ));
+	T(vec2hash(GMTV2) != vec2hash(GMT2V));
+	T(vec3hash(GMTV3) != vec3hash(GMT3V));
+	T(vec4hash(GMTV4) != vec4hash(GMT4V));
+	T(dvec2hash(GMTD2) != dvec2hash(GMT2D));
+	T(dvec3hash(GMTD3) != dvec3hash(GMT3D));
+	T(dvec4hash(GMTD4) != dvec4hash(GMT4D));
+	T(quathash(GMTQU) != quathash(GMTUQ));
 
 	T(quatslerp(GMTQU,GMTUQ,0.5f) == glm::slerp(GLMQU,GLMUQ,0.5f));
 	T(quatconjugate(GMTQU) == glm::conjugate(GLMQU));

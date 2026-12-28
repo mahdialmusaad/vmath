@@ -21,6 +21,7 @@ int main(void)
 	float length = vlength(vec3i);
 	vec3 normalize = vnormalize(vec3i);
 	vec3 cross = vcross(vec3i, vec3i);
+	uint64_t hash = vhash(vec3i);
 	quat inverse = vinverse(quati);
 	mat3 transpose = vtranspose(mat3i);
 	float determinant = vdeterminant(mat3i);
@@ -83,6 +84,7 @@ int main(void)
 	(void)length;
 	(void)normalize;
 	(void)cross;
+	(void)hash;
 	(void)inverse;
 	(void)transpose;
 	(void)determinant;

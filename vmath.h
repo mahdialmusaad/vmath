@@ -22,6 +22,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include <math.h>
 
 #ifdef __cplusplus
@@ -322,6 +323,10 @@ VMATH_MFUNC int vequalf(float x, float y) { return vabsf(x - y) <= VMATH_CAST(fl
 VMATH_MFUNC int vequald(double x, double y) { return vabsd(x - y) <= V_EPSILON; }
 VMATH_MFUNC int vequalld(long double x, long double y) { return vabsld(x - y) <= VMATH_CAST(long double, V_EPSILON); }
 
+VMATH_MFUNC float vmixf(float x, float y, float t) { return x * (1.0f - t) + y * t; }
+VMATH_MFUNC double vmixd(double x, double y, double t) { return x * (1.0 - t) + y * t; }
+VMATH_MFUNC long double vmixld(long double x, long double y, long double t) { return x * (1.0L - t) + y * t; }
+
 VMATH_MFUNC int vsigni(int x) { return x != 0 ? (x < 0 ? -1 : 1) : 0; }
 VMATH_MFUNC long vsignl(long x) { return x != 0 ? (x < 0 ? -1 : 1) : 0; }
 VMATH_MFUNC long long vsignll(long long x) { return x != 0 ? (x < 0 ? -1 : 1) : 0; }
@@ -332,23 +337,28 @@ VMATH_MFUNC float vsignf(float x) { return !vequalf(x, 0.0f) ? (x < 0.0f ? -1.0f
 VMATH_MFUNC double vsignd(double x) { return !vequald(x, 0.0) ? (x < 0.0 ? -1.0 : 1.0) : 0.0; }
 VMATH_MFUNC long double vsignld(long double x) { return !vequalld(x, 0.0L) ? (x < 0.0L ? -1.0L : 1.0L) : 0.0L; }
 
-VMATH_MFUNC float vmixf(float x, float y, float t) { return x * (1.0f - t) + y * t; }
-VMATH_MFUNC double vmixd(double x, double y, double t) { return x * (1.0 - t) + y * t; }
-VMATH_MFUNC long double vmixld(long double x, long double y, long double t) { return x * (1.0L - t) + y * t; }
-
 #define VMATH_ABS_SELECTOR(t) _Generic(t,\
 	int: vabsi, long: vabsl, long long: vabsll, unsigned: vabsu, unsigned long: vabsul, unsigned long long: vabsull, float: vabsf, double: vabsd, long double: vabsld,\
-	vec2: vec2abs, vec3: vec3abs, vec4: vec4abs, dvec2: dvec2abs, dvec3: dvec3abs, dvec4: dvec4abs, ivec2: ivec2abs, ivec3: ivec3abs, ivec4: ivec4abs, quat: quatabs\
+	vec2: vec2abs, vec3: vec3abs, vec4: vec4abs, dvec2: dvec2abs, dvec3: dvec3abs, dvec4: dvec4abs, ivec2: ivec2abs, ivec3: ivec3abs, ivec4: ivec4abs\
 )
-#define VMATH_MIN_SELECTOR(t) _Generic(t, int: vmini, long: vminl, long long: vminll, unsigned: vminu, unsigned long: vminul, unsigned long long: vminull, float: vminf, double: vmind, long double: vminld)
-#define VMATH_MAX_SELECTOR(t) _Generic(t, int: vmaxi, long: vmaxl, long long: vmaxll, unsigned: vmaxu, unsigned long: vmaxul, unsigned long long: vmaxull, float: vmaxf, double: vmaxd, long double: vmaxld)
+#define VMATH_MIN_SELECTOR(t) _Generic(t,\
+	int: vmini, long: vminl, long long: vminll, unsigned: vminu, unsigned long: vminul, unsigned long long: vminull, float: vminf, double: vmind, long double: vminld,\
+	vec2: vec2min, vec3: vec3min, vec4: vec4min, dvec2: dvec2min, dvec3: dvec3min, dvec4: dvec4min, ivec2: ivec2min, ivec3: ivec3min, ivec4: ivec4min, uvec2: uvec2min, uvec3: uvec3min, uvec4: uvec4min\
+)
+#define VMATH_MAX_SELECTOR(t) _Generic(t,\
+	int: vmaxi, long: vmaxl, long long: vmaxll, unsigned: vmaxu, unsigned long: vmaxul, unsigned long long: vmaxull, float: vmaxf, double: vmaxd, long double: vmaxld,\
+	vec2: vec2max, vec3: vec3max, vec4: vec4max, dvec2: dvec2max, dvec3: dvec3max, dvec4: dvec4max, ivec2: ivec2max, ivec3: ivec3max, ivec4: ivec4max, uvec2: uvec2max, uvec3: uvec3max, uvec4: uvec4max\
+)
 #define VMATH_CLAMP_SELECTOR(t) _Generic(t, int: vclampi, long: vclampl, long long: vclampll, unsigned: vclampu, unsigned long: vclampul, unsigned long long: vclampull, float: vclampf, double: vclampd, long double: vclampld)
-#define VMATH_EQUAL_SELECTOR(t) _Generic(t, float: vequalf, double: vequald, long double: vequalld)
-#define VMATH_SIGN_SELECTOR(t) _Generic(t, int: vsigni, long: vsignl, long long: vsignll, unsigned: vsignu, unsigned long: vsignul, unsigned long long: vsignull, float: vsignf, double: vsignd, long double: vsignld)
-#define VMATH_MIX_SELECTOR(t) _Generic(\
-	t, float: vmixf, double: vmixd, long double: vmixld,\
+#define VMATH_EQUAL_SELECTOR(t) _Generic(t,\
+	float: vequalf, double: vequald, long double: vequalld,\
+	vec2: vec2equal, vec3: vec3equal, vec4: vec4equal, dvec2: dvec2equal, dvec3: dvec3equal, dvec4: dvec4equal, ivec2: ivec2equal, ivec3: ivec3equal, ivec4: ivec4equal, uvec2: uvec2equal, uvec3: uvec3equal, uvec4: uvec4equal, quat: quatequal, mat3: mat3equal, mat4: mat4equal\
+)
+#define VMATH_MIX_SELECTOR(t) _Generic(t,\
+	float: vmixf, double: vmixd, long double: vmixld,\
 	vec2: vec2mix, vec3: vec3mix, vec4: vec4mix, dvec2: dvec2mix, dvec3: dvec3mix, dvec4: dvec4mix, quat: quatmix\
 )
+#define VMATH_SIGN_SELECTOR(t) _Generic(t, int: vsigni, long: vsignl, long long: vsignll, unsigned: vsignu, unsigned long: vsignul, unsigned long long: vsignull, float: vsignf, double: vsignd, long double: vsignld)
 
 #define vabs(x) V_GENERIC_N1(VMATH_ABS_SELECTOR, x)
 #define vmin(x,y) V_GENERIC_N2(VMATH_MIN_SELECTOR, x, y)
@@ -430,9 +440,6 @@ typedef union mat4 {
 #define mat3(x) (VMATH_INIT(mat3, {{ VMATH_CAST(float, x), 0.0f, 0.0f, 0.0f, VMATH_CAST(float, x), 0.0f, 0.0f, 0.0f, VMATH_CAST(float, x) }}))
 #define mat4(x) (VMATH_INIT(mat4, {{ VMATH_CAST(float, x), 0.0f, 0.0f, 0.0f, 0.0f, VMATH_CAST(float, x), 0.0f, 0.0f, 0.0f, 0.0f, VMATH_CAST(float, x), 0.0f, 0.0f, 0.0f, 0.0f, VMATH_CAST(float, x) }}))
 
-VMATH_MFUNC mat3 mat3a(float a, float b, float c, float d, float e, float f, float g, float h, float i) { return VMATH_INIT(mat3, {{ a, b, c, d, e, f, g, h, i }}); }
-VMATH_MFUNC mat4 mat4a(float a, float b, float c, float d, float e, float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p) { return VMATH_INIT(mat4, {{ a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p }}); }
-
 #define vec2i (VMATH_INIT(vec2, { 0.0f, 0.0f }))
 #define vec3i (VMATH_INIT(vec3, { 0.0f, 0.0f, 0.0f }))
 #define vec4i (VMATH_INIT(vec4, { 0.0f, 0.0f, 0.0f, 0.0f }))
@@ -453,6 +460,32 @@ VMATH_MFUNC mat4 mat4a(float a, float b, float c, float d, float e, float f, flo
 
 #define mat3i (VMATH_INIT(mat3, {{ 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f }}))
 #define mat4i (VMATH_INIT(mat4, {{ 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f }}))
+
+VMATH_MFUNC vec2 vec2s(float scalar) { return VMATH_INIT(vec2, { scalar, scalar }); }
+VMATH_MFUNC vec3 vec3s(float scalar) { return VMATH_INIT(vec3, { scalar, scalar, scalar }); }
+VMATH_MFUNC vec4 vec4s(float scalar) { return VMATH_INIT(vec4, { scalar, scalar, scalar, scalar }); }
+VMATH_MFUNC dvec2 dvec2s(double scalar) { return VMATH_INIT(dvec2, { scalar, scalar }); }
+VMATH_MFUNC dvec3 dvec3s(double scalar) { return VMATH_INIT(dvec3, { scalar, scalar, scalar }); }
+VMATH_MFUNC dvec4 dvec4s(double scalar) { return VMATH_INIT(dvec4, { scalar, scalar, scalar, scalar }); }
+VMATH_MFUNC ivec2 ivec2s(int scalar) { return VMATH_INIT(ivec2, { scalar, scalar }); }
+VMATH_MFUNC ivec3 ivec3s(int scalar) { return VMATH_INIT(ivec3, { scalar, scalar, scalar }); }
+VMATH_MFUNC ivec4 ivec4s(int scalar) { return VMATH_INIT(ivec4, { scalar, scalar, scalar, scalar }); }
+VMATH_MFUNC uvec2 uvec2s(unsigned scalar) { return VMATH_INIT(uvec2, { scalar, scalar }); }
+VMATH_MFUNC uvec3 uvec3s(unsigned scalar) { return VMATH_INIT(uvec3, { scalar, scalar, scalar }); }
+VMATH_MFUNC uvec4 uvec4s(unsigned scalar) { return VMATH_INIT(uvec4, { scalar, scalar, scalar, scalar }); }
+
+VMATH_MFUNC vec3 vec3v(vec2 v, float z) { return VMATH_INIT(vec3, { v.x, v.y, z }); }
+VMATH_MFUNC vec4 vec4v(vec3 v, float w) { return VMATH_INIT(vec4, { v.x, v.y, v.z, w }); }
+VMATH_MFUNC dvec3 dvec3v(dvec2 v, double z) { return VMATH_INIT(dvec3, { v.x, v.y, z }); }
+VMATH_MFUNC dvec4 dvec4v(dvec3 v, double w) { return VMATH_INIT(dvec4, { v.x, v.y, v.z, w }); }
+VMATH_MFUNC ivec3 ivec3v(ivec2 v, int z) { return VMATH_INIT(ivec3, { v.x, v.y, z }); }
+VMATH_MFUNC ivec4 ivec4v(ivec3 v, int w) { return VMATH_INIT(ivec4, { v.x, v.y, v.z, w }); }
+VMATH_MFUNC uvec3 uvec3v(uvec2 v, unsigned z) { return VMATH_INIT(uvec3, { v.x, v.y, z }); }
+VMATH_MFUNC uvec4 uvec4v(uvec3 v, unsigned w) { return VMATH_INIT(uvec4, { v.x, v.y, v.z, w }); }
+VMATH_MFUNC quat quatv(float w, vec3 v) { return VMATH_INIT(quat, { w, v.x, v.y, v.z }); }
+
+VMATH_MFUNC mat3 mat3a(float a, float b, float c, float d, float e, float f, float g, float h, float i) { return VMATH_INIT(mat3, {{ a, b, c, d, e, f, g, h, i }}); }
+VMATH_MFUNC mat4 mat4a(float a, float b, float c, float d, float e, float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p) { return VMATH_INIT(mat4, {{ a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p }}); }
 
 VMATH_MFUNC mat3 mat3v(vec3 r0, vec3 r1, vec3 r2) { mat3 a; a.v0 = r0; a.v1 = r1; a.v2 = r2; return a; }
 VMATH_MFUNC mat4 mat4v(vec4 r0, vec4 r1, vec4 r2, vec4 r3) { mat4 a; a.v0 = r0; a.v1 = r1; a.v2 = r2; a.v3 = r3; return a; }
@@ -634,13 +667,9 @@ VMATH_API dvec3 dvec3normalize(dvec3 a);
 VMATH_API dvec4 dvec4normalize(dvec4 a);
 VMATH_API quat quatnormalize(quat a);
 
-VMATH_API vec2 vec2mix(vec2 a, vec2 b, float t);
-VMATH_API vec3 vec3mix(vec3 a, vec3 b, float t);
-VMATH_API vec4 vec4mix(vec4 a, vec4 b, float t);
-VMATH_API dvec2 dvec2mix(dvec2 a, dvec2 b, double t);
-VMATH_API dvec3 dvec3mix(dvec3 a, dvec3 b, double t);
-VMATH_API dvec4 dvec4mix(dvec4 a, dvec4 b, double t);
-VMATH_API quat quatmix(quat a, quat b, float t);
+VMATH_API vec3 vec3cross(vec3 a, vec3 b);
+VMATH_API dvec3 dvec3cross(dvec3 a, dvec3 b);
+VMATH_API quat quatcross(quat a, quat b);
 
 VMATH_API vec2 vec2abs(vec2 a);
 VMATH_API vec3 vec3abs(vec3 a);
@@ -651,11 +680,70 @@ VMATH_API dvec4 dvec4abs(dvec4 a);
 VMATH_API ivec2 ivec2abs(ivec2 a);
 VMATH_API ivec3 ivec3abs(ivec3 a);
 VMATH_API ivec4 ivec4abs(ivec4 a);
-VMATH_API quat quatabs(quat a);
 
-VMATH_API vec3 vec3cross(vec3 a, vec3 b);
-VMATH_API dvec3 dvec3cross(dvec3 a, dvec3 b);
-VMATH_API quat quatcross(quat a, quat b);
+VMATH_API vec2 vec2min(vec2 a, vec2 b);
+VMATH_API vec3 vec3min(vec3 a, vec3 b);
+VMATH_API vec4 vec4min(vec4 a, vec4 b);
+VMATH_API dvec2 dvec2min(dvec2 a, dvec2 b);
+VMATH_API dvec3 dvec3min(dvec3 a, dvec3 b);
+VMATH_API dvec4 dvec4min(dvec4 a, dvec4 b);
+VMATH_API ivec2 ivec2min(ivec2 a, ivec2 b);
+VMATH_API ivec3 ivec3min(ivec3 a, ivec3 b);
+VMATH_API ivec4 ivec4min(ivec4 a, ivec4 b);
+VMATH_API uvec2 uvec2min(uvec2 a, uvec2 b);
+VMATH_API uvec3 uvec3min(uvec3 a, uvec3 b);
+VMATH_API uvec4 uvec4min(uvec4 a, uvec4 b);
+
+VMATH_API vec2 vec2max(vec2 a, vec2 b);
+VMATH_API vec3 vec3max(vec3 a, vec3 b);
+VMATH_API vec4 vec4max(vec4 a, vec4 b);
+VMATH_API dvec2 dvec2max(dvec2 a, dvec2 b);
+VMATH_API dvec3 dvec3max(dvec3 a, dvec3 b);
+VMATH_API dvec4 dvec4max(dvec4 a, dvec4 b);
+VMATH_API ivec2 ivec2max(ivec2 a, ivec2 b);
+VMATH_API ivec3 ivec3max(ivec3 a, ivec3 b);
+VMATH_API ivec4 ivec4max(ivec4 a, ivec4 b);
+VMATH_API uvec2 uvec2max(uvec2 a, uvec2 b);
+VMATH_API uvec3 uvec3max(uvec3 a, uvec3 b);
+VMATH_API uvec4 uvec4max(uvec4 a, uvec4 b);
+
+VMATH_API int vec2equal(vec2 a, vec2 b);
+VMATH_API int vec3equal(vec3 a, vec3 b);
+VMATH_API int vec4equal(vec4 a, vec4 b);
+VMATH_API int dvec2equal(dvec2 a, dvec2 b);
+VMATH_API int dvec3equal(dvec3 a, dvec3 b);
+VMATH_API int dvec4equal(dvec4 a, dvec4 b);
+VMATH_MFUNC int ivec2equal(ivec2 a, ivec2 b) { return a.x == b.x && a.y == b.y; }
+VMATH_MFUNC int ivec3equal(ivec3 a, ivec3 b) { return a.x == b.x && a.y == b.y && a.z == b.z; }
+VMATH_MFUNC int ivec4equal(ivec4 a, ivec4 b) { return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w; }
+VMATH_MFUNC int uvec2equal(uvec2 a, uvec2 b) { return a.x == b.x && a.y == b.y; }
+VMATH_MFUNC int uvec3equal(uvec3 a, uvec3 b) { return a.x == b.x && a.y == b.y && a.z == b.z; }
+VMATH_MFUNC int uvec4equal(uvec4 a, uvec4 b) { return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w; }
+VMATH_API int quatequal(quat a, quat b);
+VMATH_API int mat3equal(mat3 a, mat3 b);
+VMATH_API int mat4equal(mat4 a, mat4 b);
+
+VMATH_API vec2 vec2mix(vec2 a, vec2 b, float t);
+VMATH_API vec3 vec3mix(vec3 a, vec3 b, float t);
+VMATH_API vec4 vec4mix(vec4 a, vec4 b, float t);
+VMATH_API dvec2 dvec2mix(dvec2 a, dvec2 b, double t);
+VMATH_API dvec3 dvec3mix(dvec3 a, dvec3 b, double t);
+VMATH_API dvec4 dvec4mix(dvec4 a, dvec4 b, double t);
+VMATH_API quat quatmix(quat a, quat b, float t);
+
+VMATH_API uint64_t vec2hash(vec2 a);
+VMATH_API uint64_t vec3hash(vec3 a);
+VMATH_API uint64_t vec4hash(vec4 a);
+VMATH_API uint64_t dvec2hash(dvec2 a);
+VMATH_API uint64_t dvec3hash(dvec3 a);
+VMATH_API uint64_t dvec4hash(dvec4 a);
+VMATH_API uint64_t ivec2hash(ivec2 a);
+VMATH_API uint64_t ivec3hash(ivec3 a);
+VMATH_API uint64_t ivec4hash(ivec4 a);
+VMATH_API uint64_t uvec2hash(uvec2 a);
+VMATH_API uint64_t uvec3hash(uvec3 a);
+VMATH_API uint64_t uvec4hash(uvec4 a);
+VMATH_API uint64_t quathash(quat a);
 
 VMATH_API quat quatinverse(quat a);
 VMATH_API mat3 mat3inverse(mat3 a);
@@ -689,6 +777,7 @@ VMATH_API mat4 mat4scale(mat4 a, vec3 v);
 VMATH_API mat4 mat4perspective(float fovrad, float aspect, float znear, float zfar);
 VMATH_API mat4 mat4orthographic(float left, float right, float bottom, float top, float znear, float zfar);
 VMATH_API mat4 mat4lookat(vec3 position, vec3 target, vec3 up);
+VMATH_API mat4 mat4model(vec3 position, quat rotation, vec3 scale);
 
 VMATH_API void matcoordinatesystem(int right_handed, int depth_negative_to_one);
 
@@ -896,6 +985,21 @@ VMATH_MFUNC mat4 mat4divcw(mat4 a, mat4 b) { for (int i = 0; i < 16; ++i) a.d[i]
 	dvec3: dvec3cross,\
 	quat: quatcross\
 )
+#define VMATH_HASH_SELECTOR(t) _Generic(t, \
+	 vec2: vec2hash,\
+	 vec3: vec3hash,\
+	 vec4: vec4hash,\
+	dvec2: dvec2hash,\
+	dvec3: dvec3hash,\
+	dvec4: dvec4hash,\
+	ivec2: ivec2hash,\
+	ivec3: ivec3hash,\
+	ivec4: ivec4hash,\
+	uvec2: uvec2hash,\
+	uvec3: uvec3hash,\
+	uvec4: uvec4hash,\
+	 quat: quathash\
+)
 #define VMATH_INVERSE_SELECTOR(t) _Generic(t, \
 	quat: quatinverse,\
 	mat3: mat3inverse,\
@@ -920,6 +1024,7 @@ VMATH_MFUNC mat4 mat4divcw(mat4 a, mat4 b) { for (int i = 0; i < 16; ++i) a.d[i]
 #define vlength(x) V_GENERIC_N1(VMATH_LENGTH_SELECTOR, x)
 #define vnormalize(x) V_GENERIC_N1(VMATH_NORMALIZE_SELECTOR, x)
 #define vcross(x, y) V_GENERIC_S2(VMATH_CROSS_SELECTOR, x, y)
+#define vhash(x) V_GENERIC_N1(VMATH_HASH_SELECTOR, x)
 #define vinverse(x) V_GENERIC_N1(VMATH_INVERSE_SELECTOR, x)
 #define vtranspose(x) V_GENERIC_N1(VMATH_TRANSPOSE_SELECTOR, x)
 #define vdeterminant(x) V_GENERIC_N1(VMATH_DETERMINANT_SELECTOR, x)
@@ -978,8 +1083,6 @@ VMATH_API double vfractnoise(const vnoise_s *n, double x, double y, double z, in
 # include <stdio.h>
 #endif
 
-#include <string.h>
-
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -988,14 +1091,13 @@ extern "C" {
 #define VMATH_COORDINATE_SYSTEM_ZO_BIT 0x2
 static int vmath_coordinate_system_bits;
 
-VMATH_MFUNC vec4 vmath_internal_vec4_vec3w(vec3 a, float w) { return VMATH_INIT(vec4, { a.x, a.y, a.z, w }); }
 VMATH_MFUNC vec3 vmath_internal_quat_xyz(quat a) { return VMATH_INIT(vec3, { a.x, a.y, a.z }); }
 
 VMATH_API vec3 vec3mulquat(vec3 a, quat b) { vec3 uv = vec3cross(vmath_internal_quat_xyz(b = quatinverse(b)), a); return vec3add(a, vec3muls(vec3add(vec3muls(uv, b.w), vec3cross(vec3(b.x, b.y, b.z), uv)), 2.0f)); }
-VMATH_API vec4 vec4mulquat(vec4 a, quat b) { return vmath_internal_vec4_vec3w(quatmulvec3(quatinverse(b), vec3(a.x, a.y, a.z)), a.w); }
+VMATH_API vec4 vec4mulquat(vec4 a, quat b) { return vec4v(quatmulvec3(quatinverse(b), vec3(a.x, a.y, a.z)), a.w); }
 VMATH_API quat quatmul(quat a, quat b) { return quatcross(a, b); }
 VMATH_API vec3 quatmulvec3(quat a, vec3 b) { vec3 uv = vec3cross(vec3(a.x, a.y, a.z), b); return vec3add(b, vec3muls(vec3add(vec3muls(uv, a.w), vec3cross(vec3(a.x, a.y, a.z), uv)), 2.0f)); }
-VMATH_API vec4 quatmulvec4(quat a, vec4 b) { return vmath_internal_vec4_vec3w(quatmulvec3(a, vec3(b.x, b.y, b.z)), b.w); }
+VMATH_API vec4 quatmulvec4(quat a, vec4 b) { return vec4v(quatmulvec3(a, vec3(b.x, b.y, b.z)), b.w); }
 VMATH_API mat3 mat3mul(mat3 a, mat3 b)
 {
 	return mat3v(
@@ -1044,6 +1146,56 @@ VMATH_API dvec3 dvec3normalize(dvec3 a) { double l = dvec3length(a); if (l > V_E
 VMATH_API dvec4 dvec4normalize(dvec4 a) { double l = dvec4length(a); if (l > V_EPSILON) return dvec4muls(a, 1.0 / l); else return VMATH_INIT(dvec4, { 0.0, 0.0, 0.0, 0.0 }); }
 VMATH_API quat quatnormalize(quat a) { float l = quatlength(a); if (l > VMATH_CAST(float, V_EPSILON)) return quatmuls(a, 1.0f / l); else return VMATH_INIT(quat, { 1.0f, 0.0f, 0.0f, 0.0f }); }
 
+VMATH_API vec3 vec3cross(vec3 a, vec3 b) { return VMATH_INIT(vec3, { a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x }); }
+VMATH_API dvec3 dvec3cross(dvec3 a, dvec3 b) { return VMATH_INIT(dvec3, { a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x }); }
+VMATH_API quat quatcross(quat a, quat b) { return VMATH_INIT(quat, { a.w*b.w - a.x*b.x - a.y*b.y - a.z*b.z, a.w*b.x + a.x*b.w + a.y*b.z - a.z*b.y, a.w*b.y + a.y*b.w + a.z*b.x - a.x*b.z, a.w*b.z + a.z*b.w + a.x*b.y - a.y*b.x }); }
+
+VMATH_API vec2 vec2abs(vec2 a) { return VMATH_INIT(vec2, { vabsf(a.x), vabsf(a.y) }); }
+VMATH_API vec3 vec3abs(vec3 a) { return VMATH_INIT(vec3, { vabsf(a.x), vabsf(a.y), vabsf(a.z) }); }
+VMATH_API vec4 vec4abs(vec4 a) { return VMATH_INIT(vec4, { vabsf(a.x), vabsf(a.y), vabsf(a.z), vabsf(a.w) }); }
+VMATH_API dvec2 dvec2abs(dvec2 a) { return VMATH_INIT(dvec2, { vabsd(a.x), vabsd(a.y) }); }
+VMATH_API dvec3 dvec3abs(dvec3 a) { return VMATH_INIT(dvec3, { vabsd(a.x), vabsd(a.y), vabsd(a.z) }); }
+VMATH_API dvec4 dvec4abs(dvec4 a) { return VMATH_INIT(dvec4, { vabsd(a.x), vabsd(a.y), vabsd(a.z), vabsd(a.w) }); }
+VMATH_API ivec2 ivec2abs(ivec2 a) { return VMATH_INIT(ivec2, { vabsi(a.x), vabsi(a.y) }); }
+VMATH_API ivec3 ivec3abs(ivec3 a) { return VMATH_INIT(ivec3, { vabsi(a.x), vabsi(a.y), vabsi(a.z) }); }
+VMATH_API ivec4 ivec4abs(ivec4 a) { return VMATH_INIT(ivec4, { vabsi(a.x), vabsi(a.y), vabsi(a.z), vabsi(a.w) }); }
+
+VMATH_API vec2 vec2min(vec2 a, vec2 b) { return VMATH_INIT(vec2, { vminf(a.x, b.x), vminf(a.y, b.y) }); }
+VMATH_API vec3 vec3min(vec3 a, vec3 b) { return VMATH_INIT(vec3, { vminf(a.x, b.x), vminf(a.y, b.y), vminf(a.z, b.z) }); }
+VMATH_API vec4 vec4min(vec4 a, vec4 b) { return VMATH_INIT(vec4, { vminf(a.x, b.x), vminf(a.y, b.y), vminf(a.z, b.z), vminf(a.w, b.w) }); }
+VMATH_API dvec2 dvec2min(dvec2 a, dvec2 b) { return VMATH_INIT(dvec2, { vmind(a.x, b.x), vmind(a.y, b.y) }); }
+VMATH_API dvec3 dvec3min(dvec3 a, dvec3 b) { return VMATH_INIT(dvec3, { vmind(a.x, b.x), vmind(a.y, b.y), vmind(a.z, b.z) }); }
+VMATH_API dvec4 dvec4min(dvec4 a, dvec4 b) { return VMATH_INIT(dvec4, { vmind(a.x, b.x), vmind(a.y, b.y), vmind(a.z, b.z), vmind(a.w, b.w) }); }
+VMATH_API ivec2 ivec2min(ivec2 a, ivec2 b) { return VMATH_INIT(ivec2, { vmini(a.x, b.x), vmini(a.y, b.y) }); }
+VMATH_API ivec3 ivec3min(ivec3 a, ivec3 b) { return VMATH_INIT(ivec3, { vmini(a.x, b.x), vmini(a.y, b.y), vmini(a.z, b.z) }); }
+VMATH_API ivec4 ivec4min(ivec4 a, ivec4 b) { return VMATH_INIT(ivec4, { vmini(a.x, b.x), vmini(a.y, b.y), vmini(a.z, b.z), vmini(a.w, b.w) }); }
+VMATH_API uvec2 uvec2min(uvec2 a, uvec2 b) { return VMATH_INIT(uvec2, { vminu(a.x, b.x), vminu(a.y, b.y) }); }
+VMATH_API uvec3 uvec3min(uvec3 a, uvec3 b) { return VMATH_INIT(uvec3, { vminu(a.x, b.x), vminu(a.y, b.y), vminu(a.z, b.z) }); }
+VMATH_API uvec4 uvec4min(uvec4 a, uvec4 b) { return VMATH_INIT(uvec4, { vminu(a.x, b.x), vminu(a.y, b.y), vminu(a.z, b.z), vminu(a.w, b.w) }); }
+
+VMATH_API vec2 vec2max(vec2 a, vec2 b) { return VMATH_INIT(vec2, { vmaxf(a.x, b.x), vmaxf(a.y, b.y) }); }
+VMATH_API vec3 vec3max(vec3 a, vec3 b) { return VMATH_INIT(vec3, { vmaxf(a.x, b.x), vmaxf(a.y, b.y), vmaxf(a.z, b.z) }); }
+VMATH_API vec4 vec4max(vec4 a, vec4 b) { return VMATH_INIT(vec4, { vmaxf(a.x, b.x), vmaxf(a.y, b.y), vmaxf(a.z, b.z), vmaxf(a.w, b.w) }); }
+VMATH_API dvec2 dvec2max(dvec2 a, dvec2 b) { return VMATH_INIT(dvec2, { vmaxd(a.x, b.x), vmaxd(a.y, b.y) }); }
+VMATH_API dvec3 dvec3max(dvec3 a, dvec3 b) { return VMATH_INIT(dvec3, { vmaxd(a.x, b.x), vmaxd(a.y, b.y), vmaxd(a.z, b.z) }); }
+VMATH_API dvec4 dvec4max(dvec4 a, dvec4 b) { return VMATH_INIT(dvec4, { vmaxd(a.x, b.x), vmaxd(a.y, b.y), vmaxd(a.z, b.z), vmaxd(a.w, b.w) }); }
+VMATH_API ivec2 ivec2max(ivec2 a, ivec2 b) { return VMATH_INIT(ivec2, { vmaxi(a.x, b.x), vmaxi(a.y, b.y) }); }
+VMATH_API ivec3 ivec3max(ivec3 a, ivec3 b) { return VMATH_INIT(ivec3, { vmaxi(a.x, b.x), vmaxi(a.y, b.y), vmaxi(a.z, b.z) }); }
+VMATH_API ivec4 ivec4max(ivec4 a, ivec4 b) { return VMATH_INIT(ivec4, { vmaxi(a.x, b.x), vmaxi(a.y, b.y), vmaxi(a.z, b.z), vmaxi(a.w, b.w) }); }
+VMATH_API uvec2 uvec2max(uvec2 a, uvec2 b) { return VMATH_INIT(uvec2, { vmaxu(a.x, b.x), vmaxu(a.y, b.y) }); }
+VMATH_API uvec3 uvec3max(uvec3 a, uvec3 b) { return VMATH_INIT(uvec3, { vmaxu(a.x, b.x), vmaxu(a.y, b.y), vmaxu(a.z, b.z) }); }
+VMATH_API uvec4 uvec4max(uvec4 a, uvec4 b) { return VMATH_INIT(uvec4, { vmaxu(a.x, b.x), vmaxu(a.y, b.y), vmaxu(a.z, b.z), vmaxu(a.w, b.w) }); }
+
+VMATH_API int vec2equal(vec2 a, vec2 b) { return vequalf(a.x, b.x) && vequalf(a.y, b.y); }
+VMATH_API int vec3equal(vec3 a, vec3 b) { return vequalf(a.x, b.x) && vequalf(a.y, b.y) && vequalf(a.z, b.z); }
+VMATH_API int vec4equal(vec4 a, vec4 b) { return vequalf(a.x, b.x) && vequalf(a.y, b.y) && vequalf(a.z, b.z) && vequalf(a.w, b.w); }
+VMATH_API int dvec2equal(dvec2 a, dvec2 b) { return vequald(a.x, b.x) && vequald(a.y, b.y); }
+VMATH_API int dvec3equal(dvec3 a, dvec3 b) { return vequald(a.x, b.x) && vequald(a.y, b.y) && vequald(a.z, b.z); }
+VMATH_API int dvec4equal(dvec4 a, dvec4 b) { return vequald(a.x, b.x) && vequald(a.y, b.y) && vequald(a.z, b.z) && vequald(a.w, b.w); }
+VMATH_API int quatequal(quat a, quat b) { return vequalf(a.w, b.w) && vequalf(a.x, b.x) && vequalf(a.y, b.y) && vequalf(a.z, b.z); }
+VMATH_API int mat3equal(mat3 a, mat3 b) { return vec3equal(a.v[0], b.v[0]) && vec3equal(a.v[1], b.v[1]) && vec3equal(a.v[2], b.v[2]); }
+VMATH_API int mat4equal(mat4 a, mat4 b) { return vec4equal(a.v[0], b.v[0]) && vec4equal(a.v[1], b.v[1]) && vec4equal(a.v[2], b.v[2]) && vec4equal(a.v[3], b.v[3]); }
+
 VMATH_API vec2 vec2mix(vec2 a, vec2 b, float t) { return vec2(vmixf(a.x, b.x, t), vmixf(a.y, b.y, t)); }
 VMATH_API vec3 vec3mix(vec3 a, vec3 b, float t) { return vec3(vmixf(a.x, b.x, t), vmixf(a.y, b.y, t), vmixf(a.z, b.z, t)); }
 VMATH_API vec4 vec4mix(vec4 a, vec4 b, float t) { return vec4(vmixf(a.x, b.x, t), vmixf(a.y, b.y, t), vmixf(a.z, b.z, t), vmixf(a.w, b.w, t)); }
@@ -1060,20 +1212,40 @@ VMATH_API quat quatmix(quat a, quat b, float t)
 	}
 }
 
-VMATH_API vec2 vec2abs(vec2 a) { return vec2(vabsf(a.x), vabsf(a.y)); }
-VMATH_API vec3 vec3abs(vec3 a) { return vec3(vabsf(a.x), vabsf(a.y), vabsf(a.z)); }
-VMATH_API vec4 vec4abs(vec4 a) { return vec4(vabsf(a.x), vabsf(a.y), vabsf(a.z), vabsf(a.w)); }
-VMATH_API dvec2 dvec2abs(dvec2 a) { return dvec2(vabsd(a.x), vabsd(a.y)); }
-VMATH_API dvec3 dvec3abs(dvec3 a) { return dvec3(vabsd(a.x), vabsd(a.y), vabsd(a.z)); }
-VMATH_API dvec4 dvec4abs(dvec4 a) { return dvec4(vabsd(a.x), vabsd(a.y), vabsd(a.z), vabsd(a.w)); }
-VMATH_API ivec2 ivec2abs(ivec2 a) { return ivec2(vabsi(a.x), vabsi(a.y)); }
-VMATH_API ivec3 ivec3abs(ivec3 a) { return ivec3(vabsi(a.x), vabsi(a.y), vabsi(a.z)); }
-VMATH_API ivec4 ivec4abs(ivec4 a) { return ivec4(vabsi(a.x), vabsi(a.y), vabsi(a.z), vabsi(a.w)); }
-VMATH_API quat quatabs(quat a) { return quat(vabsf(a.w), vabsf(a.x), vabsf(a.y), vabsf(a.z)); }
+static uint64_t vmath_internal_hash_final(uint64_t h)
+{
+	h = (h ^ (h >> 30)) * UINT64_C(0xbf58476d1ce4e5b9);
+	h = (h ^ (h >> 27)) * UINT64_C(0x94d049bb133111eb);
+	return h ^ (h >> 31);
+}
+static uint32_t vmath_internal_float_bits(float x)
+{
+	if (x == 0.0f) return 0;
+	uint32_t r;
+	memcpy(&r, &x, sizeof x);
+	return r;
+}
+static uint64_t vmath_internal_double_bits(double x)
+{
+	if (x == 0.0) return 0;
+	uint64_t r;
+	memcpy(&r, &x, sizeof x);
+	return r;
+}
 
-VMATH_API vec3 vec3cross(vec3 a, vec3 b) { return VMATH_INIT(vec3, { a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x }); }
-VMATH_API dvec3 dvec3cross(dvec3 a, dvec3 b) { return VMATH_INIT(dvec3, { a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x }); }
-VMATH_API quat quatcross(quat a, quat b) { return VMATH_INIT(quat, { a.w*b.w - a.x*b.x - a.y*b.y - a.z*b.z, a.w*b.x + a.x*b.w + a.y*b.z - a.z*b.y, a.w*b.y + a.y*b.w + a.z*b.x - a.x*b.z, a.w*b.z + a.z*b.w + a.x*b.y - a.y*b.x }); }
+VMATH_API uint64_t vec2hash(vec2 a) { return uvec2hash(uvec2(vmath_internal_float_bits(a.x), vmath_internal_float_bits(a.y))); }
+VMATH_API uint64_t vec3hash(vec3 a) { return uvec3hash(uvec3(vmath_internal_float_bits(a.x), vmath_internal_float_bits(a.y), vmath_internal_float_bits(a.z))); }
+VMATH_API uint64_t vec4hash(vec4 a) { return uvec4hash(uvec4(vmath_internal_float_bits(a.x), vmath_internal_float_bits(a.y), vmath_internal_float_bits(a.z), vmath_internal_float_bits(a.w))); }
+VMATH_API uint64_t dvec2hash(dvec2 a) { return vmath_internal_hash_final(vmath_internal_double_bits(a.x) ^ (vmath_internal_double_bits(a.y) * UINT64_C(0x9e3779b97f4a7c15))); }
+VMATH_API uint64_t dvec3hash(dvec3 a) { return vmath_internal_hash_final((vmath_internal_double_bits(a.x) ^ (vmath_internal_double_bits(a.y) * UINT64_C(0x9e3779b97f4a7c15))) ^ (vmath_internal_double_bits(a.z) * UINT64_C(0xc2b2ae3d27d4eb4f))); }
+VMATH_API uint64_t dvec4hash(dvec4 a) { return vmath_internal_hash_final(((vmath_internal_double_bits(a.x) ^ (vmath_internal_double_bits(a.y) * UINT64_C(0x9e3779b97f4a7c15))) ^ (vmath_internal_double_bits(a.z) * UINT64_C(0xc2b2ae3d27d4eb4f))) ^ (vmath_internal_double_bits(a.w) * UINT64_C(0x165667b19e3779f9))); }
+VMATH_API uint64_t ivec2hash(ivec2 a) { return uvec2hash(uvec2(a.x, a.y)); }
+VMATH_API uint64_t ivec3hash(ivec3 a) { return uvec3hash(uvec3(a.x, a.y, a.z)); }
+VMATH_API uint64_t ivec4hash(ivec4 a) { return uvec4hash(uvec4(a.x, a.y, a.z, a.w)); }
+VMATH_API uint64_t uvec2hash(uvec2 a) { return vmath_internal_hash_final((((uint64_t)a.x) << 32) | ((uint64_t)a.y)); }
+VMATH_API uint64_t uvec3hash(uvec3 a) { return vmath_internal_hash_final(((((uint64_t)a.x) << 32) | ((uint64_t)a.y)) ^ (((uint64_t)a.z) * UINT64_C(0x9e3779b97f4a7c15))); }
+VMATH_API uint64_t uvec4hash(uvec4 a) { return vmath_internal_hash_final(((((uint64_t)a.x) << 32) | ((uint64_t)a.y)) ^ (((((uint64_t)a.z) << 32) | ((uint64_t)a.w)) * UINT64_C(0x9e3779b97f4a7c15))); }
+VMATH_API uint64_t quathash(quat a) { return uvec4hash(uvec4(vmath_internal_float_bits(a.w), vmath_internal_float_bits(a.x), vmath_internal_float_bits(a.y), vmath_internal_float_bits(a.z))); }
 
 VMATH_API quat quatinverse(quat a) { return quatdivs(quatconjugate(a), quatdot(a, a)); }
 VMATH_API mat3 mat3inverse(mat3 a)
@@ -1322,6 +1494,16 @@ VMATH_API mat4 mat4lookat(vec3 position, vec3 target, vec3 up)
 	a.v[2] = vec4(s.z, u.z, f.z * (lh ? 1.0f : -1.0f), 0.0f);
 	a.v[3] = vec4(-vec3dot(s, position), -vec3dot(u, position), vec3dot(f, position) * (lh ? -1.0f : 1.0f), 1.0f);
 	return a;
+}
+VMATH_API mat4 mat4model(vec3 position, quat rotation, vec3 scale)
+{
+	mat3 rot = quattomat3(quatnormalize(rotation));
+	return mat4v(
+		vec4v(vec3muls(rot.v[0], scale.x), 0.0f),
+		vec4v(vec3muls(rot.v[1], scale.y), 0.0f),
+		vec4v(vec3muls(rot.v[2], scale.z), 0.0f),
+		vec4v(position, 1.0f)
+	);
 }
 
 VMATH_API void matcoordinatesystem(int right_handed, int depth_negative_to_one)
