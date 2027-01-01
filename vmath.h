@@ -476,12 +476,16 @@ VMATH_MFUNC uvec4 uvec4s(unsigned scalar) { return VMATH_INIT(uvec4, { scalar, s
 
 VMATH_MFUNC vec3 vec3v(vec2 v, float z) { return VMATH_INIT(vec3, { v.x, v.y, z }); }
 VMATH_MFUNC vec4 vec4v(vec3 v, float w) { return VMATH_INIT(vec4, { v.x, v.y, v.z, w }); }
+VMATH_MFUNC vec4 vec4v2(vec2 xy, vec2 zw) { return VMATH_INIT(vec4, { xy.x, xy.y, zw.x, zw.y }); }
 VMATH_MFUNC dvec3 dvec3v(dvec2 v, double z) { return VMATH_INIT(dvec3, { v.x, v.y, z }); }
 VMATH_MFUNC dvec4 dvec4v(dvec3 v, double w) { return VMATH_INIT(dvec4, { v.x, v.y, v.z, w }); }
+VMATH_MFUNC dvec4 dvec4v2(dvec2 xy, dvec2 zw) { return VMATH_INIT(dvec4, { xy.x, xy.y, zw.x, zw.y }); }
 VMATH_MFUNC ivec3 ivec3v(ivec2 v, int z) { return VMATH_INIT(ivec3, { v.x, v.y, z }); }
 VMATH_MFUNC ivec4 ivec4v(ivec3 v, int w) { return VMATH_INIT(ivec4, { v.x, v.y, v.z, w }); }
+VMATH_MFUNC ivec4 ivec4v2(ivec2 xy, ivec2 zw) { return VMATH_INIT(ivec4, { xy.x, xy.y, zw.x, zw.y }); }
 VMATH_MFUNC uvec3 uvec3v(uvec2 v, unsigned z) { return VMATH_INIT(uvec3, { v.x, v.y, z }); }
 VMATH_MFUNC uvec4 uvec4v(uvec3 v, unsigned w) { return VMATH_INIT(uvec4, { v.x, v.y, v.z, w }); }
+VMATH_MFUNC uvec4 uvec4v2(uvec2 xy, uvec2 zw) { return VMATH_INIT(uvec4, { xy.x, xy.y, zw.x, zw.y }); }
 VMATH_MFUNC quat quatv(float w, vec3 v) { return VMATH_INIT(quat, { w, v.x, v.y, v.z }); }
 
 VMATH_MFUNC mat3 mat3a(float a, float b, float c, float d, float e, float f, float g, float h, float i) { return VMATH_INIT(mat3, {{ a, b, c, d, e, f, g, h, i }}); }

@@ -73,6 +73,24 @@ int main(void)
 	T(mat3i==glm::identity<glm::mat3>());
 	T(mat4i==glm::identity<glm::mat4>());
 
+	T(vec2s(2) == glm::vec2{2});
+	T(vec3s(3) == glm::vec3{3});
+	T(vec4s(4) == glm::vec4{4});
+	T(dvec2s(2) == glm::dvec2{2});
+	T(dvec3s(3) == glm::dvec3{3});
+	T(dvec4s(4) == glm::dvec4{4});
+	T(vec3v(vec2s(3),3) == glm::vec3{glm::vec2{3},3});
+	T(vec4v(vec3s(4),4) == glm::vec4{glm::vec3{4},4});
+	T(vec4v2(vec2s(4),vec2s(4)) == glm::vec4{glm::vec2{4},glm::vec2{4}});
+	T(dvec3v(dvec2s(3),3) == glm::dvec3{glm::dvec2{3},3});
+	T(dvec4v(dvec3s(4),4) == glm::dvec4{glm::dvec3{4},4});
+	T(dvec4v2(dvec2s(4),dvec2s(4)) == glm::vec4{glm::dvec2{4},glm::dvec2{4}});
+	T(quatv(1,vec3s(1)) == glm::quat{1,glm::vec3{1}});
+	T(mat3a(1,2,3,4,5,6,7,8,9) == glm::mat3{1,2,3,4,5,6,7,8,9});
+	T(mat4a(1,2,3,4,5,6,7,8,9,1,2,3,4,5,6,7) == glm::mat4{1,2,3,4,5,6,7,8,9,1,2,3,4,5,6,7});
+	T(mat3v(vec3s(1),vec3s(2),vec3s(3)) == glm::mat3{glm::vec3{1},glm::vec3{2},glm::vec3{3}});
+	T(mat4v(vec4s(1),vec4s(2),vec4s(3),vec4s(4)) == glm::mat4{glm::vec4{1},glm::vec4{2},glm::vec4{3},glm::vec4{4}});
+
 	T(vec2add(GMTV2,GMT2V) == (GLMV2+GLM2V));
 	T(vec2sub(GMTV2,GMT2V) == (GLMV2-GLM2V));
 	T(vec2mul(GMTV2,GMT2V) == (GLMV2*GLM2V));
@@ -327,8 +345,8 @@ int main(void)
 	fclose(ppm);
 	free(noise_1_start);
 
-	printf("%d/%d (%s)\n", passed, total, passed == total ? "success" : "failed");
 	printf("random: %d/%d = %f\n", chance[0], chance[1], ratio);
 	printf("noise: %dx%d [%.3f, %.3f]\n", D, D, nmin, nmax);
+	printf("%d/%d (%s)\n", passed, total, passed == total ? "success" : "failed");
 	return passed != total;
 }
